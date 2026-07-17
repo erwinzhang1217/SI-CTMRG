@@ -1,0 +1,103 @@
+# Default configuration for run_optimization.py
+#
+# This ships a small, self-contained example that runs out of the box:
+# a D=4, chi=80 triangular-Heisenberg optimization from the shipped initial
+# tensor initial_state_D4_triHeis.pt, which converges to E/bond ~= -0.1832
+# (E/site ~= -0.5496 at chi=80) in a couple of minutes on a single GPU.
+# Set A_init: random for a fresh random start (then prefer use_fxpt: false).
+# Override any field by passing your own YAML:  python run_optimization.py my_config.yaml
+# Larger bond dimensions (D=5..8) reproduce the paper's benchmarks.
+
+# ---- experiment metadata ----
+experiment:
+  name: triHeis-benchmark
+  out_dir: runs/${experiment.name}
+  seed: 24
+  device: auto          # "cuda", "cpu", or "auto"
+  dtype: float64        # float32 | float64
+  save_config_snapshot: true
+
+# ---- model / state ----
+model:
+  D: 4                   # iPEPS bond dimension
+  A_init: from_file      # random | from_file (.pt tensor or peps-torch JSON)
+  A_file: initial_state_D4_triHeis.pt   # shipped random initial tensor whose optimization
+                                        # converges to E/site ~ -0.5496; a fixed tensor makes
+                                        # the starting point device-independent (torch.randn
+                                        # streams differ between CPU and GPU for the same seed)
+  make_c4v: false        # enforce C4v symmetry on A
+  make_diag_refl: false  # NE diagonal reflection (u<->r, l<->d); useful for triangular-Heisenberg 120 order
+
+# ---- CTM / environment ----
+ctm:
+  chi: 80
+  # Projector construction:
+  #   svd                  -> standard CTMRG (full truncated SVD; the baseline)
+  #   nystrom_iter_faster  -> SI-CTMRG (subspace iteration: QR + small SVD)
+  #   nystrom_recycle_fast -> SI-CTMRG with environment recycling across CTM steps
+  projector_method: nystrom_recycle_fast
+  projector:
+      default:                 # oversampling p if a method isn't listed below
+        p: 0
+      nystrom_iter_faster:
+        p: 5
+      nystrom_recycle_fast:
+        p: 5
+  max_iter: 14                 # CTMRG steps per environment build
+  subspace_tol: 1.0e-3         # mean sin^2 of principal angles below which X/Y are recycled
+  init_ctm_iter: 0
+  use_fxpt: true              # false -> unrolled backward; true -> fixed-point backward
+                               # (fxpt might need a good initial starting point)
+  recycle: false
+  tol_abs: 1.0e-9
+  tol_rel: 1.0e-9
+  use_checkpoint: false        # gradient checkpointing (memory vs. compute)
+  use_chunkeinsum: true
+  use_T_chunkeinsum: true
+  use_diag_refl_sym: false     # exploit diagonal reflection symmetry in the CTM environment
+                               # (for forward evaluation only, not for optimization)
+  log_diagnostics: false       # verbose per-iteration diagnostics (subspace checks, corner
+                               # diffs, timings); off -> one energy line per LBFGS closure
+
+# ---- physics / observables ----
+physics:
+  J1: 1.0
+  J2: 0.0
+  observable_set: "2x2"
+
+# ---- optimizer ----
+optimizer:
+  # if true: let the optimizer class inject its own LBFGS defaults + recycle step-callback
+  # (recommended together with use_fxpt: true and a warm-started environment)
+  use_class_lbfgs_defaults_with_recycle: true
+  # used when the flag above is false:
+  lr: 0.2
+  max_iter: 500
+  tolerance_grad: 1.0e-13
+  tolerance_change: 1.0e-14
+  history_size: 1000
+  line_search_fn: "strong_wolfe"
+  closure_print_every: 1
+
+# ---- I/O and checkpoints ----
+io:
+  load_checkpoint: false                   # start from a saved state instead of random init
+  checkpoint_path: null                    # path to a results/optimized_state .pt when load_checkpoint is true
+  load_tensor_from_checkpoint: true        # load the "A" tensor from the checkpoint
+  load_optimizer_state: false              # also restore optimizer history
+  save_every_steps: 50
+  final_ckpt_path: "${experiment.out_dir}/final.pt"
+  filename_template: "optimized_state_D{model.D}_chi{ctm.chi}_{ctm.projector_method}_j2{physics.J2}_ctmit{ctm.max_iter}.pt"
+  unique_naming: true
+
+# ---- logging / printing ----
+logging:
+  print_corner_diffs: true
+  print_corner_diags: 10
+  log_interval_steps: 1
+
+# ---- sweeps (optional batch runs) ----
+sweep:
+  enabled: false
+  chi: [25, 35, 45]
+  projector_method: ["svd", "nystrom_iter_faster"]

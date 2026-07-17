@@ -1,0 +1,10 @@
+# Runtime dependencies for the SI-CTMRG benchmark.
+# Versions below are those the published results were produced and verified with
+# (Python 3.9, CUDA 12.1 on an NVIDIA H100). Newer versions generally work;
+# note that exact energies are hardware/library dependent at the ~1e-8 level.
+
+torch==2.5.1
+numpy==2.0.2
+cotengra==0.7.5
+pyyaml==6.0.3
+

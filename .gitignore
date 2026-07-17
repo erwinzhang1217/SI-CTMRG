@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.ipynb_checkpoints/
+
+# LaTeX build artifacts
+*.aux
+*.bbl
+*.blg
+*.out
+*.log
+*.toc
+*.synctex.gz
+*Notes.bib
+
+# Heavy binaries (optimized-state tensors are intentionally NOT bundled;
+# see README "Data" section for how to regenerate them)
+*.pt
+# ...except the small initial tensor shipped for the default D=4 example
+!initial_state_D4_triHeis.pt
+
+# Run outputs (written by run_optimization.py) and local logs
+runs/
+
+# OS
+.DS_Store

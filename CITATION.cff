@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+message: "If you use this software or data, please cite the accompanying paper."
+title: "SI-CTMRG: Fast two-dimensional tensor-network contraction via subspace iteration"
+abstract: >-
+  Reproducibility package for subspace-iteration CTMRG (SI-CTMRG), a QR-based
+  projector construction for differentiable CTMRG contraction of iPEPS.
+authors:
+  - family-names: Zhang
+    given-names: Yining
+    affiliation: "Institute for Theoretical Physics, University of Amsterdam"
+  - family-names: Corboz
+    given-names: Philippe
+    affiliation: "Institute for Theoretical Physics, University of Amsterdam"
+license: MIT
+type: software
+preferred-citation:
+  type: article
+  title: "Fast two-dimensional tensor-network contraction via subspace iteration"
+  authors:
+    - family-names: Zhang
+      given-names: Yining
+    - family-names: Corboz
+      given-names: Philippe
+  year: 2026
+  # TODO: fill in once available
+  # journal: ""
+  # doi: ""
+  # url: "https://arxiv.org/abs/XXXX.XXXXX"
